@@ -70,10 +70,15 @@ function createEmptySelection(): SmartboardSelection {
   };
 }
 
+function clampRng(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(0.999999999, Math.max(0, value));
+}
+
 function shuffleArray<T>(items: readonly T[], rng: () => number = Math.random): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
+    const j = Math.floor(clampRng(rng()) * (i + 1));
     const tmp = copy[i];
     copy[i] = copy[j];
     copy[j] = tmp;
@@ -81,10 +86,23 @@ function shuffleArray<T>(items: readonly T[], rng: () => number = Math.random): 
   return copy;
 }
 
-function arraysEqual(a: readonly string[], b: readonly string[]): boolean {
+function createSattoloDerangement<T>(items: readonly T[], rng: () => number = Math.random): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    // Sattolo: اختيار j بشكل صارم أقل من i يضمن دورة كاملة دون بقاء أي عنصر في موقعه
+    const j = Math.floor(clampRng(rng()) * i);
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+export function isDerangement(a: readonly string[], b: readonly string[]): boolean {
   if (a.length !== b.length) return false;
+  if (a.length <= 1) return true;
   for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return false;
+    if (a[i] === b[i]) return false;
   }
   return true;
 }
@@ -115,18 +133,29 @@ export function createQuestionOptionOrder(
   }
 
   const p1OptionIds = shuffleArray(originalIds, rng);
-  let p2OptionIds = shuffleArray(originalIds, rng);
 
-  // ضمان اختلاف ترتيب الطالب الثاني عن الطالب الأول عندما يكون هناك خياران أو أكثر
-  for (let attempt = 0; attempt < 6 && arraysEqual(p1OptionIds, p2OptionIds); attempt++) {
-    p2OptionIds = shuffleArray(originalIds, rng);
+  // إذا كان عدد الاختيارات 2 فقط، يجب تبادل الموقعين بين الطالبين بصورة حتمية
+  if (p1OptionIds.length === 2) {
+    return {
+      p1OptionIds,
+      p2OptionIds: [p1OptionIds[1], p1OptionIds[0]],
+    };
   }
 
-  if (arraysEqual(p1OptionIds, p2OptionIds)) {
-    p2OptionIds = [...p2OptionIds];
-    const first = p2OptionIds[0];
-    p2OptionIds[0] = p2OptionIds[1];
-    p2OptionIds[1] = first;
+  // خلط مع رفض أي نتيجة تتضمن تطابقاً في موقع واحد أو أكثر (Derangement)
+  let p2OptionIds = shuffleArray(p1OptionIds, rng);
+  for (let attempt = 0; attempt < 32 && !isDerangement(p1OptionIds, p2OptionIds); attempt++) {
+    p2OptionIds = shuffleArray(p1OptionIds, rng);
+  }
+
+  // بديل مباشر مضمون رياضياً (خوارزمية Sattolo) إذا لم ينجح الخلط بالرفض
+  if (!isDerangement(p1OptionIds, p2OptionIds)) {
+    p2OptionIds = createSattoloDerangement(p1OptionIds, rng);
+  }
+
+  // حارس نهائي إضافي لضمان عدم تطابق أي موقع إطلاقاً
+  if (!isDerangement(p1OptionIds, p2OptionIds)) {
+    p2OptionIds = [...p1OptionIds.slice(1), p1OptionIds[0]];
   }
 
   return { p1OptionIds, p2OptionIds };
@@ -146,7 +175,8 @@ export function ensureQuestionOptionOrderInMap(
   if (
     existing &&
     hasSameOptionIds(existing.p1OptionIds, question.options) &&
-    hasSameOptionIds(existing.p2OptionIds, question.options)
+    hasSameOptionIds(existing.p2OptionIds, question.options) &&
+    isDerangement(existing.p1OptionIds, existing.p2OptionIds)
   ) {
     // الحفاظ على الترتيب المثبت مسبقاً لنفس السؤال دون إعادة خلط
     return safeMap;

@@ -13,6 +13,7 @@ import {
   extractTwoPlayerCorrectAnswerText,
   getOrderedOptionsForPlayer,
   getPlayerOrderedOptionsForSession,
+  isDerangement,
   navigateTwoPlayerSession,
   POINTS_PER_CORRECT_ANSWER,
   revealTwoPlayerRound,
@@ -476,13 +477,24 @@ describe('QuizClass Two-Player Competition Mode Complete Suite', () => {
     assert.equal(p2Matches.length, 4);
     assert.deepEqual([...p1Matches].sort(), ['c-1', 'c-2', 'c-3', 'c-4']);
     assert.deepEqual([...p2Matches].sort(), ['c-1', 'c-2', 'c-3', 'c-4']);
-    assert.notDeepEqual(p1Matches, p2Matches, 'Player 1 and Player 2 option orders must differ');
+    for (let i = 0; i < 4; i++) {
+      assert.notEqual(
+        p1Matches[i],
+        p2Matches[i],
+        `Option at index ${i} must never be identical for Player 1 and Player 2`
+      );
+    }
 
-    // Even with a completely constant RNG (worst-case collision), orders must differ
-    const forcedCollisionOrder = createQuestionOptionOrder(qCountry, () => 0.5);
-    assert.notDeepEqual(forcedCollisionOrder.p1OptionIds, forcedCollisionOrder.p2OptionIds);
-    assert.deepEqual([...forcedCollisionOrder.p1OptionIds].sort(), ['c-1', 'c-2', 'c-3', 'c-4']);
-    assert.deepEqual([...forcedCollisionOrder.p2OptionIds].sort(), ['c-1', 'c-2', 'c-3', 'c-4']);
+    // Even with completely constant RNGs (worst-case collisions), strict derangement holds
+    for (const constantVal of [0, 0.5, 0.9999]) {
+      const forcedCollisionOrder = createQuestionOptionOrder(qCountry, () => constantVal);
+      assert.equal(
+        isDerangement(forcedCollisionOrder.p1OptionIds, forcedCollisionOrder.p2OptionIds),
+        true
+      );
+      assert.deepEqual([...forcedCollisionOrder.p1OptionIds].sort(), ['c-1', 'c-2', 'c-3', 'c-4']);
+      assert.deepEqual([...forcedCollisionOrder.p2OptionIds].sort(), ['c-1', 'c-2', 'c-3', 'c-4']);
+    }
   });
 
   it('10. scores correct & wrong answers accurately by option ID regardless of shuffled position, and keeps feedback letters per-panel', () => {
@@ -650,5 +662,129 @@ describe('QuizClass Two-Player Competition Mode Complete Suite', () => {
         optPositions[2] < optPositions[3],
       'Standard Smartboard mode must preserve exact original option order'
     );
+  });
+
+  it('14. enforces strict derangement (zero identical positions) across 2, 3, 4, 5, and 6 options over repeated runs and next-question transitions', () => {
+    const counts = [2, 3, 4, 5, 6] as const;
+
+    for (const optionCount of counts) {
+      const options = Array.from({ length: optionCount }, (_, idx) => ({
+        id: `opt-${optionCount}-${idx + 1}`,
+        questionId: `q-${optionCount}`,
+        optionOrder: idx,
+        optionText: `خيار ${idx + 1}`,
+        isCorrect: idx === 0,
+        imagePath: null,
+        imageUrl: null,
+      }));
+      const q: InteractiveLearningQuestion = {
+        ...sampleQuestion1,
+        id: `q-${optionCount}`,
+        prompt: `سؤال بعدد ${optionCount} خيارات`,
+        options,
+      };
+      const expectedSortedIds = options.map((o) => o.id).sort();
+
+      // Run 50 randomized trials per option count
+      for (let trial = 0; trial < 50; trial++) {
+        const order = createQuestionOptionOrder(q);
+        assert.deepEqual([...order.p1OptionIds].sort(), expectedSortedIds);
+        assert.deepEqual([...order.p2OptionIds].sort(), expectedSortedIds);
+        assert.equal(
+          isDerangement(order.p1OptionIds, order.p2OptionIds),
+          true,
+          `Derangement violated for ${optionCount} options on trial ${trial}`
+        );
+
+        for (let i = 0; i < optionCount; i++) {
+          assert.notEqual(
+            order.p1OptionIds[i],
+            order.p2OptionIds[i],
+            `Option at index ${i} matched for ${optionCount}-option question`
+          );
+        }
+
+        if (optionCount === 2) {
+          assert.equal(order.p2OptionIds[0], order.p1OptionIds[1]);
+          assert.equal(order.p2OptionIds[1], order.p1OptionIds[0]);
+        }
+      }
+    }
+
+    // Verify advancing across multiple MC questions enforces strict derangement on every new question
+    const makeFourOptionQuestion = (id: string): InteractiveLearningQuestion => ({
+      ...sampleQuestion1,
+      id,
+      options: ['a', 'b', 'c', 'd'].map((suffix, idx) => ({
+        id: `${id}-${suffix}`,
+        questionId: id,
+        optionOrder: idx,
+        optionText: `نص ${suffix}`,
+        isCorrect: idx === 1,
+        imagePath: null,
+        imageUrl: null,
+      })),
+    });
+
+    const multiQuestions = [
+      makeFourOptionQuestion('multi-1'),
+      makeFourOptionQuestion('multi-2'),
+      makeFourOptionQuestion('multi-3'),
+    ];
+    let session = createInitialTwoPlayerSession(20, multiQuestions);
+    for (let qIdx = 0; qIdx < multiQuestions.length; qIdx++) {
+      if (qIdx > 0) {
+        session = navigateTwoPlayerSession(session, qIdx, multiQuestions.length, multiQuestions);
+      }
+      const q = multiQuestions[qIdx];
+      const p1Opts = getPlayerOrderedOptionsForSession(session, q, 1);
+      const p2Opts = getPlayerOrderedOptionsForSession(session, q, 2);
+      assert.equal(
+        isDerangement(
+          p1Opts.map((o) => o.id),
+          p2Opts.map((o) => o.id)
+        ),
+        true
+      );
+
+      // Both players select the correct option from their own deranged positions and both score +10
+      const p1CorrectOpt = p1Opts.find((o) => o.isCorrect)!;
+      const p2CorrectOpt = p2Opts.find((o) => o.isCorrect)!;
+      const p1CorrectIdx = p1Opts.findIndex((o) => o.isCorrect);
+      const p2CorrectIdx = p2Opts.findIndex((o) => o.isCorrect);
+      assert.notEqual(p1CorrectIdx, p2CorrectIdx, 'Correct answer index must differ between players');
+
+      let round = selectPlayerChoiceInRound(session.roundState, 1, {
+        selectedOptionId: p1CorrectOpt.id,
+      });
+      round = selectPlayerChoiceInRound(round, 2, {
+        selectedOptionId: p2CorrectOpt.id,
+      });
+      const revealed = revealTwoPlayerRound(round, q);
+      assert.equal(revealed.p1Outcome, 'correct');
+      assert.equal(revealed.p2Outcome, 'correct');
+      assert.equal(revealed.p1Score, (qIdx + 1) * POINTS_PER_CORRECT_ANSWER);
+      assert.equal(revealed.p2Score, (qIdx + 1) * POINTS_PER_CORRECT_ANSWER);
+      session = { ...session, roundState: revealed };
+    }
+  });
+
+  it('15. rejects and regenerates any non-derangement option order while keeping valid derangements frozen', () => {
+    // Non-derangement: opt-2 and opt-3 are at the same positions (1 and 2)
+    const nonDerangementMap = {
+      [sampleQuestion1.id]: {
+        p1OptionIds: ['opt-1', 'opt-2', 'opt-3', 'opt-4'],
+        p2OptionIds: ['opt-4', 'opt-2', 'opt-3', 'opt-1'],
+      },
+    };
+
+    const repairedMap = ensureQuestionOptionOrderInMap(nonDerangementMap, sampleQuestion1);
+    const repairedOrder = repairedMap[sampleQuestion1.id];
+    assert.ok(repairedOrder);
+    assert.equal(isDerangement(repairedOrder.p1OptionIds, repairedOrder.p2OptionIds), true);
+
+    // Subsequent calls keep the valid derangement frozen
+    const frozenMap = ensureQuestionOptionOrderInMap(repairedMap, sampleQuestion1);
+    assert.equal(frozenMap, repairedMap);
   });
 });
