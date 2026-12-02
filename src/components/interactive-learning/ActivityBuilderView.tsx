@@ -30,6 +30,7 @@ import type {
   QuestionRecord,
   QuestionType,
 } from '../../types/questionBank';
+import { MathText } from '../common/MathText';
 import { QuestionDetailsModal } from '../question-bank/QuestionDetailsModal';
 import { DIFFICULTY_LABELS } from '../quizzes/quizFormatters';
 import { moveQuestionIdInOrder } from './interactiveLearningLogic';
@@ -669,7 +670,7 @@ export function ActivityBuilderView({
                       onClick={() => toggleQuestionSelection(q)}
                     >
                       <p className="font-display text-sm font-bold leading-relaxed text-ink">
-                        {q.prompt}
+                        <MathText text={q.prompt} />
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-ink-muted">
                         {metaParts.map((part, idx) => (
@@ -765,8 +766,8 @@ export function ActivityBuilderView({
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-display text-xs sm:text-sm font-bold text-ink">
-                      {q.prompt}
+                    <p className="font-display text-xs sm:text-sm font-bold leading-relaxed text-ink">
+                      <MathText text={q.prompt} />
                     </p>
                     <p className="text-[11px] text-ink-muted">
                       {q.type === 'multiple_choice' ? 'اختيار من متعدد' : 'صح أو خطأ'}

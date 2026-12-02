@@ -1,5 +1,6 @@
 import { CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { MathText } from '../common/MathText';
 import type { StudentFeedbackBannerData } from './studentFeedbackLogic';
 
 interface StudentAnswerFeedbackBannerProps {
@@ -127,7 +128,7 @@ export function StudentAnswerFeedbackBanner({
               >
                 <span className="opacity-85">الإجابة الصحيحة: </span>
                 <span className="font-display font-black">
-                  {renderedBanner.correctAnswerText}
+                  <MathText text={renderedBanner.correctAnswerText} />
                 </span>
               </div>
             )}

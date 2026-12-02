@@ -1,6 +1,7 @@
 import { AlertTriangle, Loader2, X } from 'lucide-react';
 import { useEffect } from 'react';
 import type { QuestionRecord } from '../../types/questionBank';
+import { MathText } from '../common/MathText';
 
 interface DeleteConfirmModalProps {
   question: QuestionRecord | null;
@@ -75,7 +76,9 @@ export function DeleteConfirmModal({
         </p>
 
         <div className="mt-3 rounded-xl border border-line bg-surface-subtle p-3 text-xs font-bold text-ink">
-          <p className="line-clamp-2">{question.prompt}</p>
+          <p className="max-h-24 overflow-y-auto leading-relaxed">
+            <MathText text={question.prompt} />
+          </p>
         </div>
 
         {errorMessage && (

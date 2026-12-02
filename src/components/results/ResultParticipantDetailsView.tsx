@@ -12,6 +12,7 @@ import type {
   ArchivedParticipantQuestionBreakdown,
 } from '../../types/resultsArchive';
 import { AnimatedFullBodyAvatar } from '../live/AnimatedFullBodyAvatar';
+import { MathText } from '../common/MathText';
 import {
   formatAccuracyPercent,
   formatArchiveDateTime,
@@ -62,8 +63,14 @@ function renderParticipantAnswerCell(q: ArchivedParticipantQuestionBreakdown) {
 
   return (
     <div className="space-y-1">
-      <p className="text-sm font-bold text-ink">
-        {q.selectedOptionText ?? (q.selectedOptionImageUrl ? 'صورة الخيار' : '—')}
+      <p className="text-sm font-bold leading-relaxed text-ink">
+        {q.selectedOptionText ? (
+          <MathText text={q.selectedOptionText} />
+        ) : q.selectedOptionImageUrl ? (
+          'صورة الخيار'
+        ) : (
+          '—'
+        )}
       </p>
       {q.selectedOptionImageUrl && (
         <SafeArchiveImage src={q.selectedOptionImageUrl} alt="صورة إجابة المشارك" />
@@ -87,8 +94,14 @@ function renderCorrectAnswerCell(q: ArchivedParticipantQuestionBreakdown) {
 
   return (
     <div className="space-y-1">
-      <p className="text-sm font-bold text-success-ink">
-        {q.correctOptionText ?? (q.correctOptionImageUrl ? 'صورة الإجابة الصحيحة' : '—')}
+      <p className="text-sm font-bold leading-relaxed text-success-ink">
+        {q.correctOptionText ? (
+          <MathText text={q.correctOptionText} />
+        ) : q.correctOptionImageUrl ? (
+          'صورة الإجابة الصحيحة'
+        ) : (
+          '—'
+        )}
       </p>
       {q.correctOptionImageUrl && (
         <SafeArchiveImage src={q.correctOptionImageUrl} alt="صورة الإجابة الصحيحة" />
@@ -238,7 +251,7 @@ export function ResultParticipantDetailsView({
                           </span>
                         </div>
                         <p className="font-display text-sm font-bold leading-relaxed text-ink">
-                          {q.prompt}
+                          <MathText text={q.prompt} />
                         </p>
                         {q.imageUrl && (
                           <SafeArchiveImage src={q.imageUrl} alt={`صورة السؤال ${idx + 1}`} />

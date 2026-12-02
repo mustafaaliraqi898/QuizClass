@@ -27,6 +27,7 @@ import type {
 import { QuizClassLogo } from '../brand/QuizClassLogo';
 import { getStudentAvatar, STUDENT_AVATARS } from '../../data/studentAvatars';
 import { StudentAnswerFeedbackBanner } from './StudentAnswerFeedbackBanner';
+import { MathText } from '../common/MathText';
 import {
   buildStudentFeedbackBannerData,
   shouldDisplayFeedbackBanner,
@@ -621,7 +622,7 @@ export function StudentJoinView({ theme, onToggleTheme }: StudentJoinViewProps) 
 
                 <div className="rounded-2xl border border-line bg-surface-subtle p-5 text-center">
                   <h2 className="font-display text-lg leading-relaxed font-extrabold text-ink">
-                    {currentQuestion.prompt}
+                    <MathText text={currentQuestion.prompt} />
                   </h2>
                   {currentQuestion.imageUrl && (
                     <img
@@ -668,7 +669,7 @@ export function StudentJoinView({ theme, onToggleTheme }: StudentJoinViewProps) 
 
                 <div className="rounded-2xl border border-line bg-surface-subtle p-4 text-center">
                   <h2 className="font-display text-base leading-relaxed font-extrabold text-ink">
-                    {currentQuestion.prompt}
+                    <MathText text={currentQuestion.prompt} />
                   </h2>
                   {currentQuestion.imageUrl && (
                     <img
@@ -746,8 +747,8 @@ export function StudentJoinView({ theme, onToggleTheme }: StudentJoinViewProps) 
                           </span>
                           <div className="min-w-0 flex-1">
                             {opt.optionText && (
-                              <span className="block font-display text-sm font-extrabold sm:text-base">
-                                {opt.optionText}
+                              <span className="block font-display text-sm font-extrabold leading-relaxed sm:text-base">
+                                <MathText text={opt.optionText} />
                               </span>
                             )}
                             {opt.imageUrl && (
@@ -822,8 +823,8 @@ export function StudentJoinView({ theme, onToggleTheme }: StudentJoinViewProps) 
                     <p className="text-[11px] font-bold text-accent">
                       السؤال {questionNumber} من {session.questionCount}
                     </p>
-                    <h2 className="font-display mt-1 text-sm font-extrabold text-ink">
-                      {questionResult.prompt}
+                    <h2 className="font-display mt-1 text-sm font-extrabold leading-relaxed text-ink">
+                      <MathText text={questionResult.prompt} />
                     </h2>
                   </div>
                 )}

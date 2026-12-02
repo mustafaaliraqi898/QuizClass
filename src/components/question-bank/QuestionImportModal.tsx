@@ -12,6 +12,7 @@ import {
 import { useState } from 'react';
 import type { QuestionPayload } from '../../types/questionBank';
 import type { ExcelImportSummary, ParsedQuestionRow } from '../../utils/questionBankExcel';
+import { MathText } from '../common/MathText';
 
 export interface QuestionImportModalProps {
   isOpen: boolean;
@@ -313,8 +314,10 @@ export function QuestionImportModal({
                           </td>
 
                           <td className="p-3 font-medium text-ink max-w-sm">
-                            <p className="line-clamp-2 leading-relaxed" title={row.prompt}>
-                              {row.prompt || (
+                            <p className="leading-relaxed" title={row.prompt}>
+                              {row.prompt ? (
+                                <MathText text={row.prompt} />
+                              ) : (
                                 <span className="text-red-600 dark:text-red-400 italic">
                                   (فارغ)
                                 </span>
@@ -343,7 +346,9 @@ export function QuestionImportModal({
                                         <span className="tabular-nums font-mono text-[10px]">
                                           {idx + 1}.
                                         </span>
-                                        <span className="truncate">{opt}</span>
+                                        <span className="min-w-0 break-words leading-relaxed">
+                                          <MathText text={opt} />
+                                        </span>
                                         {isCorrect && (
                                           <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
                                         )}

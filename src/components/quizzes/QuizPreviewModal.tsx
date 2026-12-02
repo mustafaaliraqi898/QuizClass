@@ -1,6 +1,7 @@
 import { CheckCircle2, Clock, Edit3, Loader2, Play, X } from 'lucide-react';
 import { useEffect } from 'react';
 import type { QuizRecord } from '../../types/quiz';
+import { MathText } from '../common/MathText';
 import {
   DIFFICULTY_LABELS,
   formatDurationArabic,
@@ -109,7 +110,9 @@ export function QuizPreviewModal({
                 <h4 className="font-display text-xl font-extrabold text-ink">{quiz.title}</h4>
 
                 {quiz.description && (
-                  <p className="text-sm leading-relaxed text-ink-muted">{quiz.description}</p>
+                  <p className="text-sm leading-relaxed text-ink-muted">
+                    <MathText text={quiz.description} />
+                  </p>
                 )}
               </div>
 
@@ -151,7 +154,7 @@ export function QuizPreviewModal({
                       </div>
 
                       <p className="mt-2 font-display text-sm font-bold leading-relaxed text-ink">
-                        {question.prompt}
+                        <MathText text={question.prompt} />
                       </p>
 
                       {question.imageUrl && (
@@ -188,7 +191,9 @@ export function QuizPreviewModal({
                               </span>
                               <div className="min-w-0 flex-1 space-y-1.5">
                                 {option.optionText && (
-                                  <p className="font-semibold leading-snug">{option.optionText}</p>
+                                  <p className="font-semibold leading-relaxed">
+                                    <MathText text={option.optionText} />
+                                  </p>
                                 )}
                                 {option.imageUrl && (
                                   <img

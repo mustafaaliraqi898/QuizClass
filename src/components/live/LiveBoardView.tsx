@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getStudentAvatar } from '../../data/studentAvatars';
 import { useServerSyncedCountdown } from '../../hooks/useServerSyncedCountdown';
 import type { TeacherLiveSessionDetails } from '../../types/liveSession';
+import { MathText } from '../common/MathText';
 
 interface LiveBoardViewProps {
   session: TeacherLiveSessionDetails;
@@ -281,7 +282,7 @@ export function LiveBoardView({
           {/* نص السؤال وصورته */}
           <div className="py-8 text-center">
             <h3 className="font-display mx-auto max-w-4xl text-2xl leading-relaxed font-extrabold text-ink sm:text-4xl">
-              {currentQuestion.prompt}
+              <MathText text={currentQuestion.prompt} />
             </h3>
 
             {currentQuestion.imageUrl && (
@@ -323,8 +324,8 @@ export function LiveBoardView({
                       </span>
                       <div className="min-w-0 flex-1">
                         {option.optionText && (
-                          <p className="font-display text-lg font-bold text-ink sm:text-xl">
-                            {option.optionText}
+                          <p className="font-display text-lg font-bold leading-relaxed text-ink sm:text-xl">
+                            <MathText text={option.optionText} />
                           </p>
                         )}
                         {option.imageUrl && (
@@ -368,8 +369,8 @@ export function LiveBoardView({
                 <Trophy className="h-3.5 w-3.5" />
                 <span className="tabular-nums">نقاط السؤال: {results.points} نقطة</span>
               </span>
-              <h3 className="font-display text-xl font-extrabold text-ink sm:text-2xl">
-                {results.prompt}
+              <h3 className="font-display text-xl font-extrabold leading-relaxed text-ink sm:text-2xl">
+                <MathText text={results.prompt} />
               </h3>
             </div>
 
@@ -442,8 +443,8 @@ export function LiveBoardView({
                       </span>
                       <div className="min-w-0">
                         {opt.optionText && (
-                          <p className="font-display text-base font-bold text-ink">
-                            {opt.optionText}
+                          <p className="font-display text-base font-bold leading-relaxed text-ink">
+                            <MathText text={opt.optionText} />
                           </p>
                         )}
                         {opt.imageUrl && (

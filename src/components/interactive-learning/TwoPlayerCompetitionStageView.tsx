@@ -21,6 +21,7 @@ import type {
   InteractiveLearningQuestion,
 } from '../../types/interactiveLearning';
 import { AnimatedFullBodyAvatar } from '../live/AnimatedFullBodyAvatar';
+import { MathText } from '../common/MathText';
 import {
   hasActiveSelection,
   type SmartboardSelection,
@@ -137,7 +138,7 @@ export function PlayerPanelFeedbackBar({
                 isWrong ? 'bg-[#292929]/20 text-white' : 'bg-[#292929]/15 text-[#292929]'
               }`}
             >
-              الإجابة الصحيحة: {correctAnswerText}
+              الإجابة الصحيحة: <MathText text={correctAnswerText} />
             </p>
           )}
         </div>
@@ -270,9 +271,9 @@ function IndependentPlayerPanel({
         <div className="rounded-2xl border border-line/80 bg-white/95 p-4 sm:p-5 shadow-2xs dark:bg-surface">
           <h2
             data-testid={`p${playerNumber}-question-prompt`}
-            className="font-display text-lg sm:text-xl font-black leading-relaxed text-ink"
+            className="font-display min-w-0 text-lg sm:text-xl font-black leading-relaxed text-ink"
           >
-            {question.prompt}
+            <MathText text={question.prompt} />
           </h2>
 
           {question.imageUrl && (
@@ -345,7 +346,7 @@ function IndependentPlayerPanel({
                   <div className="min-w-0 flex-1 space-y-1.5">
                     {opt.optionText && (
                       <span className="block font-display text-sm sm:text-base font-extrabold leading-snug">
-                        {opt.optionText}
+                        <MathText text={opt.optionText} />
                       </span>
                     )}
                     {opt.imageUrl && (

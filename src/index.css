@@ -290,6 +290,49 @@
 }
 
 /* ==========================================================================
+   KaTeX Math Rendering (RTL Text Flow + Isolated LTR Equations)
+   ========================================================================== */
+
+.qc-math-inline {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+  padding-inline: 0.2em;
+  padding-block: 0.25em;
+  margin-block: -0.25em;
+}
+
+.qc-math-block {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  direction: ltr;
+  unicode-bidi: isolate;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.4em;
+  margin-block: 0.35em;
+  text-align: center;
+}
+
+.qc-math-block .katex-display {
+  margin: 0;
+  overflow: visible;
+}
+
+.qc-math-inline .katex,
+.qc-math-block .katex {
+  font-size: 1.04em;
+  line-height: 1.35;
+  text-align: left;
+  color: inherit;
+}
+
+/* ==========================================================================
    QuizClass Confetti & Podium Entrance Animations
    ========================================================================== */
 

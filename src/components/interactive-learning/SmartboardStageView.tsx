@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { InteractiveActivityRecord } from '../../types/interactiveLearning';
+import { MathText } from '../common/MathText';
 import {
   createInitialSmartboardState,
   extractRealQuestionExplanation,
@@ -318,8 +319,8 @@ export function SmartboardStageView({
               currentQuestion.imageUrl ? 'lg:col-span-7' : 'text-center'
             }`}
           >
-            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-black leading-relaxed text-ink">
-              {currentQuestion.prompt}
+            <h1 className="font-display min-w-0 text-2xl sm:text-3xl lg:text-4xl font-black leading-relaxed text-ink">
+              <MathText text={currentQuestion.prompt} />
             </h1>
           </div>
 
@@ -366,11 +367,15 @@ export function SmartboardStageView({
                 )}
                 <div>
                   <p className="font-display text-lg sm:text-2xl font-black">
-                    {isCheckedCorrect
-                      ? 'إجابة صحيحة!'
-                      : isCheckedWrong
-                        ? 'إجابة خاطئة!'
-                        : `الإجابة الصحيحة: ${actualCorrectText ?? ''}`}
+                    {isCheckedCorrect ? (
+                      'إجابة صحيحة!'
+                    ) : isCheckedWrong ? (
+                      'إجابة خاطئة!'
+                    ) : (
+                      <>
+                        الإجابة الصحيحة: <MathText text={actualCorrectText ?? ''} />
+                      </>
+                    )}
                   </p>
                   {isCheckedWrong && (
                     <p className="text-xs sm:text-sm font-bold opacity-85">
@@ -383,9 +388,11 @@ export function SmartboardStageView({
 
             {/* Real explanation shown ONLY when actually stored on the question */}
             {isRevealed && realExplanation && (
-              <div className="mt-3 flex items-start gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-bold text-ink">
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-bold leading-relaxed text-ink">
                 <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-                <span>{realExplanation}</span>
+                <div className="min-w-0 flex-1">
+                  <MathText text={realExplanation} />
+                </div>
               </div>
             )}
           </div>
@@ -442,7 +449,7 @@ export function SmartboardStageView({
                   <div className="min-w-0 flex-1 space-y-2">
                     {opt.optionText && (
                       <span className="block font-display text-lg sm:text-2xl font-extrabold leading-snug">
-                        {opt.optionText}
+                        <MathText text={opt.optionText} />
                       </span>
                     )}
                     {opt.imageUrl && (

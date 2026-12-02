@@ -37,6 +37,7 @@ import type {
   QuizQuestionSnapshotOption,
   QuizRecord,
 } from '../../types/quiz';
+import { MathText } from '../common/MathText';
 import { QuestionDetailsModal } from '../question-bank/QuestionDetailsModal';
 import { DIFFICULTY_LABELS, formatDurationArabic } from './quizFormatters';
 
@@ -779,8 +780,8 @@ export function CreateQuizView({
                     </span>
                   </div>
 
-                  <p className="mt-2 font-display text-sm font-bold text-ink">
-                    {q.prompt}
+                  <p className="mt-2 font-display text-sm font-bold leading-relaxed text-ink">
+                    <MathText text={q.prompt} />
                   </p>
 
                   {q.imageUrl && (
@@ -811,7 +812,11 @@ export function CreateQuizView({
                         >
                           <div className="flex min-w-0 items-center gap-2">
                             <span className="tabular-nums text-ink-muted">{optIdx + 1}.</span>
-                            {opt.optionText && <span className="truncate">{opt.optionText}</span>}
+                            {opt.optionText && (
+                              <span className="min-w-0 break-words leading-relaxed">
+                                <MathText text={opt.optionText} />
+                              </span>
+                            )}
                             {opt.imageUrl && (
                               <img
                                 src={opt.imageUrl}
@@ -1340,8 +1345,8 @@ export function CreateQuizView({
                               )}
                             </div>
 
-                            <p className="text-sm font-bold leading-snug text-ink">
-                              {question.prompt}
+                            <p className="text-sm font-bold leading-relaxed text-ink">
+                              <MathText text={question.prompt} />
                             </p>
                           </div>
                         </label>
@@ -1671,8 +1676,8 @@ export function CreateQuizView({
                             </span>
                           ))}
                         </div>
-                        <p className="font-display text-sm font-bold text-ink">
-                          {item.prompt}
+                        <p className="font-display text-sm font-bold leading-relaxed text-ink">
+                          <MathText text={item.prompt} />
                         </p>
                       </div>
                     </div>
@@ -1772,7 +1777,11 @@ export function CreateQuizView({
                             >
                               <div className="flex min-w-0 items-center gap-2">
                                 <span className="tabular-nums text-ink-muted">{optIdx + 1}.</span>
-                                {opt.optionText && <span>{opt.optionText}</span>}
+                                {opt.optionText && (
+                                  <span className="min-w-0 break-words leading-relaxed">
+                                    <MathText text={opt.optionText} />
+                                  </span>
+                                )}
                                 {opt.imageUrl && (
                                   <img
                                     src={opt.imageUrl}

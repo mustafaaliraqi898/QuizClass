@@ -1,6 +1,7 @@
 import { Loader2, RefreshCw, X } from 'lucide-react';
 import { useEffect } from 'react';
 import type { LinkedQuizSummary, QuestionRecord } from '../../types/questionBank';
+import { MathText } from '../common/MathText';
 
 interface QuestionSyncConfirmModalProps {
   pendingSync: {
@@ -97,7 +98,9 @@ export function QuestionSyncConfirmModal({
         </p>
 
         <div className="mt-3 space-y-2 rounded-xl border border-line bg-surface-subtle p-3.5 text-xs">
-          <p className="line-clamp-2 font-bold text-ink">{question.prompt}</p>
+          <p className="max-h-24 overflow-y-auto font-bold leading-relaxed text-ink">
+            <MathText text={question.prompt} />
+          </p>
 
           {visibleQuizzes.length > 0 && (
             <div className="border-t border-line pt-2 text-ink-muted">

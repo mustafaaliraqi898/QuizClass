@@ -1,6 +1,7 @@
 import { CheckCircle2, Edit3, Trash2, X } from 'lucide-react';
 import { useEffect } from 'react';
 import type { QuestionDifficulty, QuestionRecord } from '../../types/questionBank';
+import { MathText } from '../common/MathText';
 
 interface QuestionDetailsModalProps {
   question: QuestionRecord | null;
@@ -93,7 +94,7 @@ export function QuestionDetailsModal({
 
           <div className="space-y-4">
             <h4 className="font-display text-lg font-bold leading-relaxed text-ink">
-              {question.prompt}
+              <MathText text={question.prompt} />
             </h4>
 
             {question.imageUrl && (
@@ -164,7 +165,9 @@ export function QuestionDetailsModal({
                         </span>
                         <div className="min-w-0 space-y-2">
                           {opt.optionText && (
-                            <p className="text-sm font-bold text-ink">{opt.optionText}</p>
+                            <p className="text-sm font-bold leading-relaxed text-ink">
+                              <MathText text={opt.optionText} />
+                            </p>
                           )}
                           {opt.imageUrl && (
                             <img

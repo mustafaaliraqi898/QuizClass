@@ -27,6 +27,7 @@ import {
   type ExcelImportSummary,
   parseQuestionsFromExcel,
 } from '../../utils/questionBankExcel';
+import { MathText } from '../common/MathText';
 import { DeleteConfirmModal } from './DeleteConfirmModal';
 import { QuestionDetailsModal } from './QuestionDetailsModal';
 import { QuestionFormModal } from './QuestionFormModal';
@@ -552,7 +553,7 @@ export function QuestionBankView({
                         onClick={() => setDetailsQuestion(question)}
                         className="font-display cursor-pointer text-base font-bold leading-relaxed text-ink transition-colors hover:text-accent"
                       >
-                        {question.prompt}
+                        <MathText text={question.prompt} />
                       </h4>
 
                       <div className="text-xs text-ink-muted">
@@ -569,8 +570,13 @@ export function QuestionBankView({
                             {' · '}
                             الإجابة الصحيحة:{' '}
                             <strong className="text-success-ink">
-                              {question.options.find((o) => o.isCorrect)?.optionText ||
-                                'اختيار مصوّر'}
+                              {question.options.find((o) => o.isCorrect)?.optionText ? (
+                                <MathText
+                                  text={question.options.find((o) => o.isCorrect)?.optionText}
+                                />
+                              ) : (
+                                'اختيار مصوّر'
+                              )}
                             </strong>
                           </span>
                         )}

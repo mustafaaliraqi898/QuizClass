@@ -1,4 +1,4 @@
-import { CheckCircle2, Loader2, Plus, Trash2, X } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, Loader2, Plus, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   QuestionDifficulty,
@@ -7,6 +7,8 @@ import type {
   QuestionType,
   UploadedMediaAsset,
 } from '../../types/questionBank';
+import { hasMathDelimiters } from '../../utils/mathText';
+import { MathText } from '../common/MathText';
 import { ImageUploadField } from './ImageUploadField';
 
 interface OptionDraft {
@@ -39,6 +41,20 @@ function createEmptyOptions(): OptionDraft[] {
   }));
 }
 
+function buildInitialOptions(editingQuestion: QuestionRecord | null): OptionDraft[] {
+  if (editingQuestion && editingQuestion.type === 'multiple_choice') {
+    const mapped = editingQuestion.options.map((opt, idx) => ({
+      key: opt.id || `opt-${idx}-${Date.now()}`,
+      optionText: opt.optionText ?? '',
+      imagePath: opt.imagePath,
+      imageUrl: opt.imageUrl,
+      isCorrect: opt.isCorrect,
+    }));
+    if (mapped.length >= 2) return mapped;
+  }
+  return createEmptyOptions();
+}
+
 export function QuestionFormModal({
   isOpen,
   editingQuestion,
@@ -48,19 +64,32 @@ export function QuestionFormModal({
   onUploadImage,
   onCleanupUnusedImage,
 }: QuestionFormModalProps) {
-  const [questionType, setQuestionType] = useState<QuestionType>('multiple_choice');
-  const [prompt, setPrompt] = useState('');
-  const [questionImagePath, setQuestionImagePath] = useState<string | null>(null);
-  const [questionImageUrl, setQuestionImageUrl] = useState<string | null>(null);
-  const [options, setOptions] = useState<OptionDraft[]>(createEmptyOptions);
-  const [correctBoolean, setCorrectBoolean] = useState<boolean | null>(true);
+  const [questionType, setQuestionType] = useState<QuestionType>(
+    () => editingQuestion?.type ?? 'multiple_choice'
+  );
+  const [prompt, setPrompt] = useState(() => editingQuestion?.prompt ?? '');
+  const [questionImagePath, setQuestionImagePath] = useState<string | null>(
+    () => editingQuestion?.imagePath ?? null
+  );
+  const [questionImageUrl, setQuestionImageUrl] = useState<string | null>(
+    () => editingQuestion?.imageUrl ?? null
+  );
+  const [options, setOptions] = useState<OptionDraft[]>(() =>
+    buildInitialOptions(editingQuestion)
+  );
+  const [correctBoolean, setCorrectBoolean] = useState<boolean | null>(() =>
+    editingQuestion?.type === 'true_false' ? editingQuestion.correctBoolean ?? true : true
+  );
 
-  const [subject, setSubject] = useState('');
-  const [grade, setGrade] = useState('');
-  const [topic, setTopic] = useState('');
-  const [difficulty, setDifficulty] = useState<QuestionDifficulty | ''>('');
+  const [subject, setSubject] = useState(() => editingQuestion?.subject ?? '');
+  const [grade, setGrade] = useState(() => editingQuestion?.grade ?? '');
+  const [topic, setTopic] = useState(() => editingQuestion?.topic ?? '');
+  const [difficulty, setDifficulty] = useState<QuestionDifficulty | ''>(
+    () => editingQuestion?.difficulty ?? ''
+  );
 
   const [formError, setFormError] = useState<string | null>(null);
+  const [previewToggle, setPreviewToggle] = useState<'auto' | 'show' | 'hide'>('auto');
 
   // Track newly uploaded images in this editing session so cancelling/replacing cleans them up safely
   const newlyUploadedPathsRef = useRef<Set<string>>(new Set());
@@ -70,6 +99,7 @@ export function QuestionFormModal({
 
     newlyUploadedPathsRef.current.clear();
     setFormError(null);
+    setPreviewToggle('auto');
 
     if (editingQuestion) {
       setQuestionType(editingQuestion.type);
@@ -86,14 +116,7 @@ export function QuestionFormModal({
         setOptions(createEmptyOptions());
       } else {
         setCorrectBoolean(true);
-        const mapped = editingQuestion.options.map((opt, idx) => ({
-          key: opt.id || `opt-${idx}-${Date.now()}`,
-          optionText: opt.optionText ?? '',
-          imagePath: opt.imagePath,
-          imageUrl: opt.imageUrl,
-          isCorrect: opt.isCorrect,
-        }));
-        setOptions(mapped.length >= 2 ? mapped : createEmptyOptions());
+        setOptions(buildInitialOptions(editingQuestion));
       }
     } else {
       setQuestionType('multiple_choice');
@@ -261,6 +284,12 @@ export function QuestionFormModal({
     }
   };
 
+  const containsMathInDraft =
+    hasMathDelimiters(prompt) ||
+    (questionType === 'multiple_choice' && options.some((opt) => hasMathDelimiters(opt.optionText)));
+  const showLivePreview =
+    previewToggle === 'show' || (previewToggle === 'auto' && containsMathInDraft);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -353,12 +382,33 @@ export function QuestionFormModal({
             </div>
 
             <div className="space-y-3">
-              <label
-                htmlFor="question-prompt-input"
-                className="block text-xs font-bold text-ink"
-              >
-                نص السؤال <span className="text-danger">*</span>
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="question-prompt-input"
+                  className="block text-xs font-bold text-ink"
+                >
+                  نص السؤال <span className="text-danger">*</span>
+                </label>
+
+                <button
+                  type="button"
+                  data-testid="toggle-question-preview-btn"
+                  onClick={() => setPreviewToggle(showLivePreview ? 'hide' : 'show')}
+                  className="qc-btn-secondary inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-bold"
+                >
+                  {showLivePreview ? (
+                    <>
+                      <EyeOff className="h-3.5 w-3.5 text-ink-muted" />
+                      <span>إخفاء المعاينة</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-3.5 w-3.5 text-accent" />
+                      <span>معاينة السؤال</span>
+                    </>
+                  )}
+                </button>
+              </div>
               <textarea
                 id="question-prompt-input"
                 rows={3}
@@ -367,6 +417,17 @@ export function QuestionFormModal({
                 placeholder="اكتب نص السؤال بوضوح هنا..."
                 className="qc-input w-full rounded-xl p-3.5 text-sm"
               />
+              <p className="text-[11px] text-ink-muted">
+                يمكنك كتابة النص العادي مباشرة، أو إضافة معادلات بصيغة LaTeX مثل{' '}
+                <span dir="ltr" className="font-mono text-ink">
+                  {'\\( x^2 + y^2 = r^2 \\)'}
+                </span>{' '}
+                أو{' '}
+                <span dir="ltr" className="font-mono text-ink">
+                  {'$$ \\frac{a}{b} $$'}
+                </span>
+                .
+              </p>
 
               <ImageUploadField
                 label="إرفاق صورة للسؤال (اختياري)"
@@ -585,6 +646,114 @@ export function QuestionFormModal({
                 </div>
               </div>
             </div>
+            {showLivePreview && (
+              <div
+                data-testid="question-form-live-preview"
+                className="space-y-4 rounded-2xl border-2 border-selected-line bg-surface-subtle p-5"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-line pb-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-accent">
+                    <Eye className="h-4 w-4" />
+                    <span>معاينة السؤال كما سيظهر أثناء المسابقة</span>
+                  </span>
+                  <span className="text-[11px] font-bold text-ink-muted">
+                    {questionType === 'multiple_choice' ? 'اختيار من متعدد' : 'صح أو خطأ'}
+                  </span>
+                </div>
+
+                <div className="rounded-2xl border border-line bg-surface p-4 shadow-2xs">
+                  <h4 className="font-display text-lg sm:text-xl font-black leading-relaxed text-ink">
+                    {prompt.trim() ? (
+                      <MathText text={prompt} />
+                    ) : (
+                      <span className="text-sm font-bold text-ink-muted">
+                        سيظهر نص السؤال والمعادلات الرياضية هنا فور الكتابة...
+                      </span>
+                    )}
+                  </h4>
+
+                  {questionImageUrl && (
+                    <div className="mt-3 flex justify-center rounded-xl border border-line bg-surface-subtle p-2">
+                      <img
+                        src={questionImageUrl}
+                        alt="معاينة صورة السؤال"
+                        referrerPolicy="no-referrer"
+                        className="max-h-44 w-auto rounded-lg object-contain"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {questionType === 'multiple_choice' ? (
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {options.map((opt, idx) => (
+                      <div
+                        key={`preview-${opt.key}`}
+                        className={`flex items-center gap-3 rounded-2xl border-2 p-3.5 ${
+                          opt.isCorrect
+                            ? 'border-success bg-success-soft text-success-ink'
+                            : 'border-line bg-surface text-ink'
+                        }`}
+                      >
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-display text-sm font-black ${
+                            opt.isCorrect
+                              ? 'bg-success text-white'
+                              : 'bg-surface-subtle text-ink-muted'
+                          }`}
+                        >
+                          {OPTION_LETTERS[idx] ?? idx + 1}
+                        </span>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          {opt.optionText.trim() ? (
+                            <span className="block font-display text-sm sm:text-base font-extrabold leading-snug">
+                              <MathText text={opt.optionText} />
+                            </span>
+                          ) : !opt.imageUrl ? (
+                            <span className="text-xs font-medium text-ink-muted">
+                              الاختيار {OPTION_LETTERS[idx] ?? idx + 1}
+                            </span>
+                          ) : null}
+                          {opt.imageUrl && (
+                            <img
+                              src={opt.imageUrl}
+                              alt={`معاينة الاختيار ${OPTION_LETTERS[idx] ?? idx + 1}`}
+                              referrerPolicy="no-referrer"
+                              className="max-h-20 rounded-lg border border-line bg-surface object-contain"
+                            />
+                          )}
+                        </div>
+                        {opt.isCorrect && (
+                          <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      { value: true, label: 'صح' },
+                      { value: false, label: 'خطأ' },
+                    ].map((tf) => {
+                      const isTrueAnswer = correctBoolean === tf.value;
+                      return (
+                        <div
+                          key={`preview-tf-${String(tf.value)}`}
+                          className={`flex h-14 items-center justify-center gap-2 rounded-2xl border-2 font-display text-lg font-black ${
+                            isTrueAnswer
+                              ? 'border-success bg-success-soft text-success-ink'
+                              : 'border-line bg-surface text-ink-muted'
+                          }`}
+                        >
+                          {isTrueAnswer && <CheckCircle2 className="h-5 w-5 text-success" />}
+                          <span>{tf.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-3 border-t border-line bg-surface-subtle px-6 py-4">

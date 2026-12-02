@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { httpQuizService } from '../../services/quizService';
 import type { NavSectionId } from '../../types/dashboard';
 import type { QuizRecord, QuizSummary } from '../../types/quiz';
+import { MathText } from '../common/MathText';
 import { formatDurationArabic, formatQuizDate } from '../quizzes/quizFormatters';
 
 interface QuizPreviewDrawerProps {
@@ -176,7 +177,7 @@ export function QuizPreviewDrawer({
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs font-bold leading-relaxed text-ink">
-                    {q.prompt}
+                    <MathText text={q.prompt} />
                   </p>
                   {q.imageUrl && (
                     <img
@@ -189,11 +190,16 @@ export function QuizPreviewDrawer({
                   <div className="mt-2 flex items-center gap-1.5 text-xs font-bold text-success-ink">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                     <span>
-                      {q.type === 'true_false'
-                        ? `الإجابة: ${q.correctBoolean ? 'صح' : 'خطأ'}`
-                        : `الإجابة: ${
-                            q.options.find((o) => o.isCorrect)?.optionText || 'اختيار مصوّر'
-                          }`}
+                      {q.type === 'true_false' ? (
+                        `الإجابة: ${q.correctBoolean ? 'صح' : 'خطأ'}`
+                      ) : q.options.find((o) => o.isCorrect)?.optionText ? (
+                        <>
+                          الإجابة:{' '}
+                          <MathText text={q.options.find((o) => o.isCorrect)?.optionText} />
+                        </>
+                      ) : (
+                        'الإجابة: اختيار مصوّر'
+                      )}
                     </span>
                   </div>
                 </div>
